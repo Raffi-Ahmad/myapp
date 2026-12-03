@@ -33,9 +33,9 @@ jobs:
         run: podman build -t $LOCAL_IMAGE .
       - name: Smoke test container
         run: |
-          podman run -d --name smoke -p 8080:8080 $LOCAL_IMAGE
+          podman run -d --name smoke --network host $LOCAL_IMAGE
           sleep 5
-          curl -f http://localhost:8080/health
+          curl -f --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/health || (podman logs smoke && exit 1)
           podman rm -f smoke
       - name: Simpan image sebagai arsip
         run: podman save -o image.tar $LOCAL_IMAGE
@@ -81,4 +81,3 @@ jobs:
           podman tag $LOCAL_IMAGE $REMOTE_IMAGE:latest
           podman push $REMOTE_IMAGE:${{ github.sha }}
           podman push $REMOTE_IMAGE:latest
-
