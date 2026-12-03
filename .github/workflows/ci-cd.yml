@@ -25,12 +25,16 @@ jobs:
         run: |
           pip install -r requirements.txt pytest
           pytest
+      - name: Install Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
       - name: Build image dengan Podman
         run: podman build -t $LOCAL_IMAGE .
       - name: Smoke test container
         run: |
           podman run -d --name smoke -p 8080:8080 $LOCAL_IMAGE
-          sleep 3
+          sleep 5
           curl -f http://localhost:8080/health
           podman rm -f smoke
       - name: Simpan image sebagai arsip
@@ -59,6 +63,10 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: image
+      - name: Install Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
       - name: Load image
         run: podman load -i image.tar
       - name: Login ke Docker Hub
